@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Data files (user generated)
+data/uploads/*
+!data/uploads/.gitkeep
+data/checkpoints/*
+!data/checkpoints/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Config with sensitive info
+config/settings.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

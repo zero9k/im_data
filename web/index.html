@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>凡人修仙传 - 小说数据结构化工具</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6B46C1;
+            --primary-light: #805AD5;
+            --primary-dark: #553C9A;
+            --gold: #D4AF37;
+            --gold-light: #E6C65C;
+            --gold-dark: #B8962E;
+            --bg-dark: #0F0F1A;
+            --bg-card: #1A1A2E;
+            --bg-card-hover: #252542;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0AEC0;
+            --text-muted: #718096;
+            --border: #2D3748;
+            --success: #48BB78;
+            --warning: #ECC94B;
+            --error: #F56565;
+            --info: #4299E1;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1a1a2e 50%, #16213e 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(107, 70, 193, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(212, 175, 55, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 顶部导航 */
+        .navbar {
+            background: rgba(26, 26, 46, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--gold) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(107, 70, 193, 0.4);
+        }
+
+        .logo-text {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-link {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(107, 70, 193, 0.2);
+        }
+
+        .nav-link.active {
+            color: var(--gold);
+            background: rgba(212, 175, 55, 0.15);
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* 面板通用样式 */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--gold), var(--primary));
+            opacity: 0.8;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-family: 'Noto Serif SC', serif;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .panel-title-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        /* 网格布局 */
+        .grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        @media (max-width: 1024px) {
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(15, 15, 26, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(107, 70, 193, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%23A0AEC0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 1rem;
+            padding-right: 3rem;
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 0.875rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(107, 70, 193, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(107, 70, 193, 0.5);
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: var(--bg-dark);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
+        }
+
+        .btn-secondary {
+            background: rgba(107, 70, 193, 0.2);
+            color: var(--primary-light);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(107, 70, 193, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #38A169 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #D69E2E 100%);
+            color: white;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dark) 100%);
+            color: #1a1a2e;
+            font-weight: 700;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--error) 0%, #E53E3E 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        /* 上传区域 */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            background: rgba(15, 15, 26, 0.4);
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: rgba(107, 70, 193, 0.1);
+        }
+
+        .upload-zone-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+
+        .upload-zone-text {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .upload-zone-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* 文件信息 */
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            background: rgba(107, 70, 193, 0.1);
+            border-radius: 12px;
+            margin-top: 1rem;
+            border: 1px solid var(--primary);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .file-details {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .file-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .file-remove {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--error);
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-remove:hover {
+            background: var(--error);
+            color: white;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin: 1.5rem 0;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-label {
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .progress-value {
+            color: var(--gold);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: rgba(107, 70, 193, 0.2);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--gold));
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* 状态指示 */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-idle {
+            background: rgba(160, 174, 192, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .status-processing {
+            background: rgba(66, 153, 225, 0.2);
+            color: var(--info);
+        }
+
+        .status-success {
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--success);
+        }
+
+        .status-error {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--error);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .status-processing .status-dot {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* 日志区域 */
+        .log-container {
+            background: rgba(15, 15, 26, 0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+
+        .log-line {
+            padding: 0.25rem 0;
+            border-bottom: 1px solid rgba(45, 55, 72, 0.5);
+            display: flex;
+            gap: 1rem;
+        }
+
+        .log-line:last-child {
+            border-bottom: none;
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .log-type {
+            flex-shrink: 0;
+            padding: 0.1rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .log-info {
+            background: rgba(66, 153, 225, 0.2);
+            color: var(--info);
+        }
+
+        .log-success {
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--success);
+        }
+
+        .log-warning {
+            background: rgba(236, 201, 75, 0.2);
+            color: var(--warning);
+        }
+
+        .log-error {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--error);
+        }
+
+        .log-content {
+            color: var(--text-secondary);
+            flex: 1;
+        }
+
+        /* 数据表格 */
+        .data-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .data-tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+        }
+
+        .data-tab:hover {
+            background: rgba(107, 70, 193, 0.1);
+            color: var(--text-primary);
+        }
+
+        .data-tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+        }
+
+        .data-controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input input {
+            padding-left: 2.5rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .filter-select {
+            width: 150px;
+        }
+
+        .data-table-container {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table th {
+            background: rgba(107, 70, 193, 0.1);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:hover td {
+            background: rgba(107, 70, 193, 0.05);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 标签 */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .tag-character {
+            background: rgba(66, 153, 225, 0.2);
+            color: var(--info);
+        }
+
+        .tag-location {
+            background: rgba(72, 187, 120, 0.2);
+            color: var(--success);
+        }
+
+        .tag-faction {
+            background: rgba(107, 70, 193, 0.2);
+            color: var(--primary-light);
+        }
+
+        .tag-skill {
+            background: rgba(212, 175, 55, 0.2);
+            color: var(--gold);
+        }
+
+        .tag-item {
+            background: rgba(245, 101, 101, 0.2);
+            color: var(--error);
+        }
+
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(107, 70, 193, 0.1);
+            border: 1px solid rgba(107, 70, 193, 0.3);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(107, 70, 193, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--gold) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state-hint {
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* 隐藏/显示 */
+        .hidden {
+            display: none !important;
+        }
+
+        /* 加载动画 */
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .navbar-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .panel {
+                padding: 1.5rem;
+            }
+
+            .data-controls {
+                flex-direction: column;
+            }
+
+            .filter-select {
+                width: 100%;
+            }
+        }
+
+        /* 滚动条样式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 15, 26, 0.5);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Toast 通知 */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast-success {
+            border-color: var(--success);
+        }
+
+        .toast-error {
+            border-color: var(--error);
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+        }
+
+        .toast-message {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Toast容器 -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="logo">
+                <div class="logo-icon">道</div>
+                <span class="logo-text">凡人修仙传</span>
+            </div>
+            <div class="nav-links">
+                <a href="#settings" class="nav-link active" data-section="settings">设置</a>
+                <a href="#upload" class="nav-link" data-section="upload">上传</a>
+                <a href="#process" class="nav-link" data-section="process">处理</a>
+                <a href="#data" class="nav-link" data-section="data">数据</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主容器 -->
+    <div class="container">
+        <!-- 设置面板 -->
+        <section id="settings" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">⚙️</span>
+                    LLM 设置
+                </h2>
+            </div>
+            <div class="grid grid-2">
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">服务类型</label>
+                        <select class="form-select" id="llmService">
+                            <option value="openai">OpenAI (GPT-3.5/GPT-4)</option>
+                            <option value="baidu">百度文心一言</option>
+                            <option value="alibaba">阿里通义千问</option>
+                            <option value="custom">自定义 (OpenAI兼容)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">API 密钥</label>
+                        <input type="password" class="form-input" id="apiKey" placeholder="输入您的API密钥">
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">模型名称</label>
+                        <input type="text" class="form-input" id="modelName" placeholder="如: gpt-3.5-turbo">
+                        <p class="form-hint">不同服务的默认模型可能不同</p>
+                    </div>
+                    <div class="form-group" id="baseUrlGroup">
+                        <label class="form-label">自定义API地址</label>
+                        <input type="text" class="form-input" id="baseUrl" placeholder="如: https://api.openai.com/v1">
+                        <p class="form-hint">仅自定义服务需要填写</p>
+                    </div>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="saveSettings">
+                    <span>💾</span> 保存设置
+                </button>
+                <button class="btn btn-secondary" id="resetSettings">
+                    <span>🔄</span> 重置
+                </button>
+            </div>
+        </section>
+
+        <!-- 上传面板 -->
+        <section id="upload" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">📤</span>
+                    文件上传
+                </h2>
+            </div>
+            <div class="upload-zone" id="uploadZone">
+                <div class="upload-zone-icon">📜</div>
+                <p class="upload-zone-text">拖拽TXT文件到此处，或点击选择</p>
+                <p class="upload-zone-hint">支持 .txt 格式，最大 50MB</p>
+                <input type="file" id="fileInput" accept=".txt">
+            </div>
+            <div class="file-info hidden" id="fileInfo">
+                <div class="file-icon">📄</div>
+                <div class="file-details">
+                    <div class="file-name" id="fileName">-</div>
+                    <div class="file-meta" id="fileMeta">-</div>
+                </div>
+                <button class="file-remove" id="removeFile" title="移除文件">✕</button>
+            </div>
+        </section>
+
+        <!-- 处理面板 -->
+        <section id="process" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">⚡</span>
+                    数据处理
+                </h2>
+                <span class="status-badge status-idle" id="processStatus">
+                    <span class="status-dot"></span>
+                    <span id="statusText">空闲</span>
+                </span>
+            </div>
+            
+            <!-- 处理模式选择 -->
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label">处理模式</label>
+                <select class="form-select" id="processMode">
+                    <option value="basic">基础模式</option>
+                    <option value="llm">LLM模式</option>
+                    <option value="hybrid">混合模式</option>
+                </select>
+                <p class="form-hint" id="modeHint">
+                    <strong>基础模式</strong>：使用规则匹配提取实体，速度快，零成本，但可能遗漏部分实体。
+                </p>
+            </div>
+            
+            <div class="progress-container hidden" id="progressContainer">
+                <div class="progress-header">
+                    <span class="progress-label">处理进度</span>
+                    <span class="progress-value" id="progressValue">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+                <p style="margin-top: 0.5rem; color: var(--text-muted); font-size: 0.9rem;" id="progressText">
+                    等待开始...
+                </p>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-gold" id="startProcess" disabled>
+                    <span>🚀</span> 开始处理
+                </button>
+                <button class="btn btn-warning hidden" id="pauseProcess">
+                    <span>⏸</span> 暂停
+                </button>
+                <button class="btn btn-success hidden" id="resumeProcess">
+                    <span>▶</span> 恢复
+                </button>
+                <button class="btn btn-danger hidden" id="cancelProcess">
+                    <span>⏹</span> 取消
+                </button>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem; color: var(--text-secondary);">处理日志</h3>
+                <div class="log-container" id="logContainer">
+                    <div class="empty-state" style="padding: 2rem;">
+                        <p class="empty-state-hint">暂无日志</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 数据面板 -->
+        <section id="data" class="panel">
+            <div class="panel-header">
+                <h2 class="panel-title">
+                    <span class="panel-title-icon">📊</span>
+                    数据查看
+                </h2>
+                <button class="btn btn-secondary" id="exportData" disabled>
+                    <span>📥</span> 导出数据
+                </button>
+            </div>
+
+            <!-- 统计卡片 -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEntities">0</div>
+                    <div class="stat-label">实体总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRelationships">0</div>
+                    <div class="stat-label">关系总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEvents">0</div>
+                    <div class="stat-label">事件总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalChapters">0</div>
+                    <div class="stat-label">处理章节</div>
+                </div>
+            </div>
+
+            <!-- 数据Tab -->
+            <div class="data-tabs">
+                <button class="data-tab active" data-tab="entities">实体</button>
+                <button class="data-tab" data-tab="relationships">关系</button>
+                <button class="data-tab" data-tab="events">事件</button>
+            </div>
+
+            <!-- 数据控制 -->
+            <div class="data-controls">
+                <div class="search-input">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="form-input" id="searchInput" placeholder="搜索...">
+                </div>
+                <select class="form-select filter-select" id="typeFilter">
+                    <option value="">全部类型</option>
+                    <option value="character">角色</option>
+                    <option value="location">地点</option>
+                    <option value="faction">门派</option>
+                    <option value="skill">功法</option>
+                    <option value="item">物品</option>
+                </select>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="data-table-container">
+                <table class="data-table" id="dataTable">
+                    <thead id="tableHead">
+                        <tr>
+                            <th>名称</th>
+                            <th>类型</th>
+                            <th>描述</th>
+                            <th>来源</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td colspan="4">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">📭</div>
+                                    <p class="empty-state-text">暂无数据</p>
+                                    <p class="empty-state-hint">请先上传并处理小说文件</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div style="display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1.5rem;" id="pagination">
+                <button class="btn btn-secondary" id="prevPage" disabled>上一页</button>
+                <span id="pageInfo" style="color: var(--text-secondary);">第 1 页</span>
+                <button class="btn btn-secondary" id="nextPage" disabled>下一页</button>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
